@@ -1,0 +1,35 @@
+name: Import complete PRESTIGE source
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: prestige-source-import
+  cancel-in-progress: false
+jobs:
+  import-source:
+    if: "!contains(github.event.head_commit.message, 'Import complete PRESTIGE source')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore all source files and assets
+        env:
+          SOURCE_ARCHIVE: "https://d2ol7oe51mr4n9.cloudfront.net/user_3MJYAqqDKZFaqvDGSG4BwjXH2bx/a68d2568-a600-4ed4-922a-2fbdb7a16bad.zip"
+        run: |
+          curl --fail --location --retry 3 "$SOURCE_ARCHIVE" --output /tmp/prestige-source.zip
+          unzip -oq /tmp/prestige-source.zip -d .
+          rm /tmp/prestige-source.zip
+      - name: Commit imported project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Import complete PRESTIGE source and assets"
+            git push
+          fi
