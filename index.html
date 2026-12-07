@@ -27,7 +27,7 @@ footer{border-top:1px solid var(--line);padding:45px 24px 20px}.foot{max-width:1
 .product{position:relative;transform-style:preserve-3d;background:linear-gradient(145deg,#24221d,#11110f 68%);box-shadow:0 18px 34px #0008, inset 0 1px #ffffff12;border-color:#c9a96e35}
 .product:after{content:"";position:absolute;left:5%;right:5%;bottom:-12px;height:13px;background:linear-gradient(90deg,#49361c,#d1b477,#60451f);transform:perspective(250px) rotateX(35deg);filter:drop-shadow(0 8px 9px #000)}
 .product:hover{transform:translateY(-9px) rotateX(2deg) rotateY(-2deg);box-shadow:0 28px 50px #000b,0 0 24px #c9a96e1c}
-.photo{height:280px;background:radial-gradient(ellipse at 50% 80%,#80643a44,transparent 65%),linear-gradient(145deg,#292720,#11110f);display:grid;place-items:center;perspective:900px}
+.photo{height:280px;background:radial-gradient(ellipse at 50% 80%,#80643a44,transparent 65%),linear-gradient(145deg,#292720,#11110f);display:grid;place-items:center;perspective:900px;position:relative;overflow:hidden}.bottle3d{position:absolute;inset:0;z-index:2;touch-action:pan-y}.bottle3d canvas{display:block;width:100%;height:100%}.photo img.model-fallback-hidden{opacity:0}#modal3d{width:100%;height:390px;min-height:300px;background:radial-gradient(ellipse at center,#6c542f55,transparent 70%);touch-action:pan-y}#modal3d canvas{width:100%;height:100%;display:block}#modalImg.model-fallback-hidden{display:none}
 .photo img{width:100%;height:100%;object-fit:contain;padding:16px;filter:drop-shadow(0 18px 12px #0009);transform:translateZ(22px);mix-blend-mode:normal}
 .pinfo{background:linear-gradient(180deg,#1d1b17,#11110f);position:relative;z-index:1}
 .product .price-row{border-top:1px solid #c9a96e33;padding-top:12px}
@@ -50,7 +50,7 @@ footer{border-top:1px solid var(--line);padding:45px 24px 20px}.foot{max-width:1
 <section><div class="newsletter"><div class="eyebrow">STAY IN THE SCENT</div><h2>كن أول من يعرف جديدنا</h2><p>اشترك لتصلك أحدث الإصدارات والعروض الخاصة.</p><form id="newsForm"><input type="email" placeholder="بريدك الإلكتروني" required><button class="btn" style="margin:0">اشتراك</button></form></div></section></main>
 <footer><div class="foot"><div><a class="logo" href="#">PRESTIGE<small>PARFUMS</small></a><p>العطر هو توقيعك الصامت. اكتشف مجموعتنا المختارة ودع حضورك يتحدث.</p></div><div><h4>روابط سريعة</h4><p><a href="#home">الرئيسية</a><br><a href="#shop">تسوق العطور</a><br><a href="#story">قصتنا</a></p></div><div><h4>خدمة العملاء</h4><p>للاستفسارات والطلبات، تواصل معنا عبر واتساب بعد إضافة رقم المتجر في إعدادات الموقع.</p></div></div><div class="copy">© 2026 PRESTIGE PARFUMS — جميع الحقوق محفوظة</div></footer>
 <div class="overlay" id="overlay"></div><aside class="drawer" id="drawer"><div class="drawer-head"><b>حقيبة التسوق</b><button class="close" id="cartClose">إغلاق ✕</button></div><div id="cartItems"></div><div class="total"><span>الإجمالي</span><span id="total">0 أوقية جديدة</span></div><button class="btn checkout" id="checkout">إتمام الطلب عبر واتساب</button><p style="color:var(--muted);font-size:10px;line-height:1.8">سيتم إرسال تفاصيل طلبك إلى رقم واتساب المتجر بعد ضبطه في إعدادات الموقع.</p></aside>
-<div class="modal" id="modal"><div class="modalbox"><button class="close modalclose" id="modalClose">✕</button><img id="modalImg" alt=""><div class="modaltext"><div class="eyebrow">PRESTIGE PARFUMS</div><h2 id="modalName"></h2><p id="modalDesc" style="color:var(--muted);line-height:2;font-size:13px"></p><div class="price" id="modalPrice"></div><button class="btn" id="modalAdd">أضف إلى الحقيبة</button></div></div></div>
+<div class="modal" id="modal"><div class="modalbox"><button class="close modalclose" id="modalClose">✕</button><div id="modal3d" aria-label="مجسم عطر ثلاثي الأبعاد قابل للدوران"></div><img id="modalImg" alt=""><div class="modaltext"><div class="eyebrow">PRESTIGE PARFUMS</div><h2 id="modalName"></h2><p id="modalDesc" style="color:var(--muted);line-height:2;font-size:13px"></p><div class="price" id="modalPrice"></div><button class="btn" id="modalAdd">أضف إلى الحقيبة</button></div></div></div>
 <script>
 /* إعداد المتجر: غيّر رقم واتساب والأسعار والمنتجات قبل استقبال طلبات حقيقية.
    أدخل رقم واتساب الدولي من دون + أو مسافات. الأسعار هنا أمثلة تجريبية بالأوقية الجديدة. */
@@ -67,14 +67,14 @@ const products=[
 ];
 let filter="الكل",cart=JSON.parse(localStorage.getItem("prestige-cart")||"[]"),selected=null;
 const fmt=n=>new Intl.NumberFormat("fr-FR").format(n)+" "+STORE.currency;
-function render(){let q=document.getElementById("search").value.trim().toLowerCase();let list=products.filter(p=>(filter==="الكل"||p.category===filter)&&(!q||(p.name+" "+p.ar+" "+p.category).toLowerCase().includes(q)));document.getElementById("products").innerHTML=list.map(p=>`<article class="product"><div class="photo"><img src="${p.img}" alt="${p.ar}" loading="lazy">${p.tag?`<span class="tag">${p.tag}</span>`:""}</div><div class="pinfo"><small>${p.category} · ${p.size}</small><h3>${p.ar}</h3><p>${p.name}</p><div class="price-row"><span class="price">${fmt(p.price)}</span><button class="add" onclick="addToCart(${p.id})">+ أضف</button></div><button class="add" style="width:100%;margin-top:9px" onclick="showProduct(${p.id})">عرض التفاصيل</button></div></article>`).join("")||'<p style="color:var(--muted)">لا توجد نتائج مطابقة.</p>'}
+function render(){let q=document.getElementById("search").value.trim().toLowerCase();let list=products.filter(p=>(filter==="الكل"||p.category===filter)&&(!q||(p.name+" "+p.ar+" "+p.category).toLowerCase().includes(q)));document.getElementById("products").innerHTML=list.map(p=>`<article class="product"><div class="photo"><div class="bottle3d" data-bottle="${p.id}"></div><img src="${p.img}" alt="${p.ar}" loading="lazy">${p.tag?`<span class="tag">${p.tag}</span>`:""}</div><div class="pinfo"><small>${p.category} · ${p.size}</small><h3>${p.ar}</h3><p>${p.name}</p><div class="price-row"><span class="price">${fmt(p.price)}</span><button class="add" onclick="addToCart(${p.id})">+ أضف</button></div><button class="add" style="width:100%;margin-top:9px" onclick="showProduct(${p.id})">عرض التفاصيل</button></div></article>`).join("")||'<p style="color:var(--muted)">لا توجد نتائج مطابقة.</p>'}
 function save(){localStorage.setItem("prestige-cart",JSON.stringify(cart));renderCart()}
 function addToCart(id){let item=cart.find(x=>x.id===id);item?item.qty++:cart.push({id,qty:1});save();openCart()}
 function renderCart(){document.getElementById("cartCount").textContent=cart.reduce((a,b)=>a+b.qty,0);document.getElementById("cartItems").innerHTML=cart.length?cart.map(x=>{let p=products.find(p=>p.id===x.id);return `<div class="cartline"><img src="${p.img}" alt=""><div><h4>${p.ar}</h4><small>${fmt(p.price)}</small><div class="qty"><button onclick="changeQty(${p.id},-1)">−</button>${x.qty}<button onclick="changeQty(${p.id},1)">+</button></div></div></div>`}).join(""):'<div class="empty">حقيبتك فارغة حالياً</div>';document.getElementById("total").textContent=fmt(cart.reduce((a,x)=>a+products.find(p=>p.id===x.id).price*x.qty,0))}
 function changeQty(id,n){let x=cart.find(x=>x.id===id);x.qty+=n;if(x.qty<=0)cart=cart.filter(x=>x.id!==id);save()}
 function openCart(){document.getElementById("overlay").classList.add("show");document.getElementById("drawer").classList.add("show")}
 function closeCart(){document.getElementById("overlay").classList.remove("show");document.getElementById("drawer").classList.remove("show")}
-function showProduct(id){selected=products.find(p=>p.id===id);document.getElementById("modalImg").src=selected.img;document.getElementById("modalImg").style.transform="perspective(900px) rotateY(0deg)";document.getElementById("modalName").textContent=selected.ar+" · "+selected.name;document.getElementById("modalDesc").textContent=selected.desc;document.getElementById("modalPrice").textContent=fmt(selected.price);document.getElementById("modal").classList.add("show")}
+function showProduct(id){selected=products.find(p=>p.id===id);document.getElementById("modalImg").src=selected.img;if(window.renderPrestigeModal)window.renderPrestigeModal(selected.ar+" "+selected.name);document.getElementById("modalImg").style.transform="perspective(900px) rotateY(0deg)";document.getElementById("modalName").textContent=selected.ar+" · "+selected.name;document.getElementById("modalDesc").textContent=selected.desc;document.getElementById("modalPrice").textContent=fmt(selected.price);document.getElementById("modal").classList.add("show")}
 document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()}));
 document.querySelectorAll("[data-jump]").forEach(a=>a.addEventListener("click",()=>{filter=a.dataset.jump;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter===filter));render()}));
 document.getElementById("search").addEventListener("input",render);document.getElementById("searchFocus").onclick=()=>{document.getElementById("shop").scrollIntoView();document.getElementById("search").focus()};
@@ -89,4 +89,68 @@ bottle.addEventListener("pointermove",e=>{if(dragStart===null)return;rot+=(e.cli
 bottle.addEventListener("pointerup",()=>{dragStart=null});
 bottle.addEventListener("pointercancel",()=>{dragStart=null});
 render();renderCart();
-</script></body></html>
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const gold = 0xc9a96e;
+function makeLabelTexture(title){
+  const c=document.createElement('canvas');c.width=512;c.height=300;
+  const x=c.getContext('2d');x.fillStyle='#11100e';x.fillRect(0,0,512,300);
+  x.strokeStyle='#c9a96e';x.lineWidth=5;x.strokeRect(12,12,488,276);
+  x.fillStyle='#d7b879';x.textAlign='center';x.font='bold 40px Georgia';x.fillText('PRESTIGE',256,125);
+  x.font='26px Arial';x.fillText(title.slice(0,25),256,183);
+  x.font='18px Arial';x.fillText('PARFUMS',256,225);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function roundedBottleShape(){
+ const sh=new THREE.Shape();sh.moveTo(-1.05,-1.25);sh.lineTo(1.05,-1.25);sh.quadraticCurveTo(1.2,-1.25,1.2,-1.08);sh.lineTo(1.2,0.92);sh.quadraticCurveTo(1.2,1.22,.9,1.22);sh.lineTo(-.9,1.22);sh.quadraticCurveTo(-1.2,1.22,-1.2,.92);sh.lineTo(-1.2,-1.08);sh.quadraticCurveTo(-1.2,-1.25,-1.05,-1.25);return sh;
+}
+function createBottle(scene,title){
+ const group=new THREE.Group();
+ const shape=roundedBottleShape();
+ const glassGeo=new THREE.ExtrudeGeometry(shape,{depth:.48,bevelEnabled:true,bevelSegments:5,steps:1,bevelSize:.07,bevelThickness:.06,curveSegments:12});
+ glassGeo.center();
+ const glass=new THREE.Mesh(glassGeo,new THREE.MeshPhysicalMaterial({color:0xf4e6c8,metalness:.02,roughness:.08,transmission:.88,thickness:.45,ior:1.48,clearcoat:1,clearcoatRoughness:.04,transparent:true,opacity:.98}));
+ group.add(glass);
+ const liquidGeo=new THREE.ExtrudeGeometry(roundedBottleShape(),{depth:.405,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.025,curveSegments:10});liquidGeo.scale(.88,.84,1);liquidGeo.center();liquidGeo.translate(0,-.12,0);
+ const liquid=new THREE.Mesh(liquidGeo,new THREE.MeshPhysicalMaterial({color:0xb87924,roughness:.18,metalness:.08,transmission:.18,thickness:.4,transparent:true,opacity:.88}));group.add(liquid);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.42,48),new THREE.MeshStandardMaterial({color:gold,metalness:.88,roughness:.2}));neck.position.y=1.43;group.add(neck);
+ const collar=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.12,48),new THREE.MeshStandardMaterial({color:0xe1c27e,metalness:.95,roughness:.16}));collar.position.y=1.23;group.add(collar);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.42,.46,.72,8,1),new THREE.MeshPhysicalMaterial({color:0xd8bd83,metalness:.92,roughness:.16,clearcoat:1}));cap.position.y=1.98;cap.rotation.y=Math.PI/8;group.add(cap);
+ const label=new THREE.Mesh(new THREE.PlaneGeometry(1.72,.82),new THREE.MeshStandardMaterial({map:makeLabelTexture(title),metalness:.35,roughness:.38}));label.position.set(0,-.12,.285);group.add(label);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.18,.025,8,32),new THREE.MeshStandardMaterial({color:gold,metalness:.9,roughness:.2}));rim.position.set(0,1.45,.01);group.add(rim);
+ return group;
+}
+function setupViewer(el,title,{small=false}={}){
+ if(!el)return null;
+ const scene=new THREE.Scene();scene.background=null;
+ const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,.15,8.2);
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,small?1.25:1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+ el.replaceChildren(renderer.domElement);
+ scene.add(new THREE.AmbientLight(0xffffff,1.15));
+ const key=new THREE.DirectionalLight(0xffe3b0,3.1);key.position.set(-4,5,6);scene.add(key);
+ const rim=new THREE.PointLight(0xffbd59,65,18);rim.position.set(3,1,3);scene.add(rim);
+ const cool=new THREE.PointLight(0xe4efff,28,15);cool.position.set(-3,-1,-3);scene.add(cool);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.8,.16,64),new THREE.MeshStandardMaterial({color:0x29241b,metalness:.78,roughness:.25}));base.position.y=-1.8;scene.add(base);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.55,.025,8,80),new THREE.MeshStandardMaterial({color:gold,metalness:.95,roughness:.2}));ring.rotation.x=Math.PI/2;ring.position.y=-1.7;scene.add(ring);
+ const bottle=createBottle(scene,title);scene.add(bottle);
+ let down=false,lastX=0,rot=0;
+ renderer.domElement.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)});
+ renderer.domElement.addEventListener('pointermove',e=>{if(!down)return;rot+=(e.clientX-lastX)*.012;lastX=e.clientX;bottle.rotation.y=rot});
+ const stop=()=>down=false;renderer.domElement.addEventListener('pointerup',stop);renderer.domElement.addEventListener('pointercancel',stop);
+ const resize=()=>{const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
+ const ro=new ResizeObserver(resize);ro.observe(el);resize();
+ let raf=0;const tick=()=>{raf=requestAnimationFrame(tick);if(!down){bottle.rotation.y+=small?.003:.0022;}renderer.render(scene,camera)};tick();
+ return {dispose(){cancelAnimationFrame(raf);ro.disconnect();renderer.dispose();el.replaceChildren()}};
+}
+let modalViewer=null;
+window.renderPrestigeModal=(title)=>{if(modalViewer)modalViewer.dispose();modalViewer=setupViewer(document.getElementById('modal3d'),title);document.getElementById('modalImg')?.classList.add('model-fallback-hidden')};
+const cards=[...document.querySelectorAll('.bottle3d')];
+cards.forEach(el=>{
+ const img=el.parentElement.querySelector('img');const title=img?.alt||'PRESTIGE';
+ try{setupViewer(el,title,{small:true});img?.classList.add('model-fallback-hidden')}catch(e){console.warn('3D card fallback',e)}
+});
+</script>
+
+</body></html>
