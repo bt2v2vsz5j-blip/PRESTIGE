@@ -101,9 +101,10 @@ localStorage.setItem("prestige-cart",JSON.stringify(cart));render();renderCart()
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
 import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/environments/RoomEnvironment.js';
 
-const pmrem = new THREE.PMREMGenerator(new THREE.WebGLRenderer({antialias:true,alpha:true}));
+const envRenderer = new THREE.WebGLRenderer({antialias:true,alpha:true});
+const pmrem = new THREE.PMREMGenerator(envRenderer);
 const env = pmrem.fromScene(new RoomEnvironment(),0.04).texture;
-pmrem.dispose();
+pmrem.dispose();envRenderer.dispose();
 
 function makeBottle(label='PRESTIGE',seed=0){
  const group=new THREE.Group();
@@ -159,9 +160,9 @@ function mount(host,label,seed,modal=false){
  const end=()=>down=false;host.addEventListener('pointerup',end);host.addEventListener('pointercancel',end);
  const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
  const ro=new ResizeObserver(resize);ro.observe(host);resize();
- let frame=0;const animate=()=>{if(!host.isConnected){ro.disconnect();renderer.dispose();return}frame=requestAnimationFrame(animate);if(!down)bottle.rotation.y+=modal?.004:.0025;bottle.rotation.y+=velocity;velocity*=.92;bottle.position.y=Math.sin(performance.now()*.0012)*.025;renderer.render(scene,camera)};animate();
+ let frame=0;const animate=()=>{if(!host.isConnected){host._cleanup?.();return}frame=requestAnimationFrame(animate);if(!down)bottle.rotation.y+=modal?.004:.0025;bottle.rotation.y+=velocity;velocity*=.92;bottle.position.y=Math.sin(performance.now()*.0012)*.025;renderer.render(scene,camera)};animate();host._cleanup=()=>{cancelAnimationFrame(frame);ro.disconnect();renderer.dispose();renderer.domElement.remove();host.dataset.ready='';host._cleanup=null};
 }
-const seen=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const host=entry.target;const card=host.closest('.product');const name=card?.querySelector('h3')?.textContent||'PRESTIGE';mount(host,name,Array.from(name).reduce((a,c)=>a+c.charCodeAt(0),0));seen.unobserve(host)}},{rootMargin:'120px'});
+const seen=new IntersectionObserver(entries=>{for(const entry of entries){const host=entry.target;if(!entry.isIntersecting){host._cleanup?.();continue}if(host.dataset.ready==='1')continue;const card=host.closest('.product');const name=card?.querySelector('h3')?.textContent||'PRESTIGE';mount(host,name,Array.from(name).reduce((a,c)=>a+c.charCodeAt(0),0))}},{rootMargin:'120px'});
 function scan(){document.querySelectorAll('#products .photo').forEach(photo=>{if(photo.querySelector('.bottle3d'))return;const host=document.createElement('div');host.className='bottle3d';photo.appendChild(host);seen.observe(host)})}
 const productsRoot=document.getElementById('products');new MutationObserver(scan).observe(productsRoot,{childList:true});
 scan();
