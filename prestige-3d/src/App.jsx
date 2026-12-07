@@ -22,7 +22,6 @@ function PerfumeScene() {
       renderer.toneMappingExposure = 1.18;
       host.appendChild(renderer.domElement);
       scene.add(new THREE.HemisphereLight(0xf6e5c6, 0x17121a, 1.7));
-      const key = new THREE.AreaLight ? null : null;
       const keyLight = new THREE.DirectionalLight(0xffe0aa, 3.8); keyLight.position.set(-3,4,5); scene.add(keyLight);
       const rim = new THREE.DirectionalLight(0x9dcaff, 3.1); rim.position.set(3,2,-4); scene.add(rim);
       const front = new THREE.PointLight(0xffffff, 32, 14); front.position.set(0,1,4); scene.add(front);
