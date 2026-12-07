@@ -38,6 +38,20 @@ footer{border-top:1px solid var(--line);padding:45px 24px 20px}.foot{max-width:1
 .shelf-intro{max-width:1240px;margin:0 auto 22px;padding:0 24px;color:#b9ad99;font-size:12px;letter-spacing:.4px;text-align:center}
 @media(max-width:600px){.photo{height:205px}.product:after{bottom:-9px;height:10px}#products{gap:18px 11px}}
 
+
+/* Real-time Three.js perfume showcase */
+.photo{isolation:isolate}
+.photo .bottle3d{position:absolute;inset:0;z-index:3;display:block;touch-action:pan-y;cursor:grab}
+.photo .bottle3d:active{cursor:grabbing}
+.photo .bottle3d canvas,#modal3d canvas{width:100%;height:100%;display:block}
+.photo .bottle3d canvas{filter:drop-shadow(0 18px 18px #0009)}
+#modal3d{display:block;min-height:350px;height:390px;width:100%;background:radial-gradient(ellipse at center,#73572c55,transparent 70%);touch-action:pan-y;cursor:grab}
+#modal3d:active{cursor:grabbing}
+#modalImg{display:none!important}
+.photo img{opacity:0!important}
+.photo .no-photo{opacity:0!important}
+@media(max-width:600px){#modal3d{height:280px;min-height:260px}.photo .bottle3d{inset:0}}
+
 </style></head>
 <body>
 <div class="announcement">توصيل متاح داخل موريتانيا · تجربة عطرية تليق بك</div>
@@ -50,7 +64,7 @@ footer{border-top:1px solid var(--line);padding:45px 24px 20px}.foot{max-width:1
 <section><div class="newsletter"><div class="eyebrow">STAY IN THE SCENT</div><h2>كن أول من يعرف جديدنا</h2><p>اشترك لتصلك أحدث الإصدارات والعروض الخاصة.</p><form id="newsForm"><input type="email" placeholder="بريدك الإلكتروني" required><button class="btn" style="margin:0">اشتراك</button></form></div></section></main>
 <footer><div class="foot"><div><a class="logo" href="#">PRESTIGE<small>PARFUMS</small></a><p>العطر هو توقيعك الصامت. اكتشف مجموعتنا المختارة ودع حضورك يتحدث.</p></div><div><h4>روابط سريعة</h4><p><a href="#home">الرئيسية</a><br><a href="#shop">تسوق العطور</a><br><a href="#story">قصتنا</a></p></div><div><h4>خدمة العملاء</h4><p>للاستفسارات والطلبات، تواصل معنا عبر واتساب بعد إضافة رقم المتجر في إعدادات الموقع.</p></div></div><div class="copy">© 2026 PRESTIGE PARFUMS — جميع الحقوق محفوظة</div></footer>
 <div class="overlay" id="overlay"></div><aside class="drawer" id="drawer"><div class="drawer-head"><b>حقيبة التسوق</b><button class="close" id="cartClose">إغلاق ✕</button></div><div id="cartItems"></div><div class="total"><span>الإجمالي</span><span id="total">0 أوقية جديدة</span></div><button class="btn checkout" id="checkout">إتمام الطلب عبر واتساب</button><p style="color:var(--muted);font-size:10px;line-height:1.8">سيتم إرسال تفاصيل طلبك إلى رقم واتساب المتجر بعد ضبطه في إعدادات الموقع.</p></aside>
-<div class="modal" id="modal"><div class="modalbox"><button class="close modalclose" id="modalClose">✕</button><img id="modalImg" alt=""><div class="modaltext"><div class="eyebrow">PRESTIGE PARFUMS</div><h2 id="modalName"></h2><p id="modalDesc" style="color:var(--muted);line-height:2;font-size:13px"></p><label for="sizeOptions" style="display:block;margin:18px 0 7px;color:var(--muted);font-size:12px">اختر الحجم</label><select id="sizeOptions" class="search" style="width:100%"></select><div class="price" id="modalPrice" style="margin-top:14px"></div><button class="btn" id="modalAdd">أضف إلى الحقيبة</button></div></div></div>
+<div class="modal" id="modal"><div class="modalbox"><button class="close modalclose" id="modalClose">✕</button><div id="modal3d" aria-label="عرض ثلاثي الأبعاد للعطر"></div><img id="modalImg" alt=""><div class="modaltext"><div class="eyebrow">PRESTIGE PARFUMS</div><h2 id="modalName"></h2><p id="modalDesc" style="color:var(--muted);line-height:2;font-size:13px"></p><label for="sizeOptions" style="display:block;margin:18px 0 7px;color:var(--muted);font-size:12px">اختر الحجم</label><select id="sizeOptions" class="search" style="width:100%"></select><div class="price" id="modalPrice" style="margin-top:14px"></div><button class="btn" id="modalAdd">أضف إلى الحقيبة</button></div></div></div>
 <script>
 /* إعداد المتجر: غيّر رقم واتساب والأسعار والمنتجات قبل استقبال طلبات حقيقية.
    أدخل رقم واتساب الدولي من دون + أو مسافات. الأسعار هنا أمثلة تجريبية بالأوقية الجديدة. */
@@ -83,5 +97,74 @@ bottle.addEventListener("pointercancel",()=>{dragStart=null});
 localStorage.setItem("prestige-cart",JSON.stringify(cart));render();renderCart();
 </script>
 
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
+import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/environments/RoomEnvironment.js';
 
+const pmrem = new THREE.PMREMGenerator(new THREE.WebGLRenderer({antialias:true,alpha:true}));
+const env = pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+pmrem.dispose();
+
+function makeBottle(label='PRESTIGE',seed=0){
+ const group=new THREE.Group();
+ const colors=[0x9b6530,0x3d6970,0x8b3150,0x8a7548,0x384b66,0x6b5538];
+ const tint=colors[Math.abs(seed)%colors.length];
+ const glass=new THREE.MeshPhysicalMaterial({color:0xf4eee2,metalness:0,roughness:.08,transmission:.96,thickness:.65,ior:1.48,clearcoat:1,clearcoatRoughness:.04,envMap:env,envMapIntensity:1.25});
+ const liquid=new THREE.MeshPhysicalMaterial({color:tint,metalness:.08,roughness:.16,transmission:.18,thickness:.8,clearcoat:1,envMap:env,envMapIntensity:.8});
+ const gold=new THREE.MeshStandardMaterial({color:0xc7a568,metalness:.88,roughness:.2,envMap:env,envMapIntensity:1.3});
+ const dark=new THREE.MeshStandardMaterial({color:0x171511,metalness:.45,roughness:.25});
+ const profile=[
+  new THREE.Vector2(0,0.10),new THREE.Vector2(.38,.10),new THREE.Vector2(.48,.16),
+  new THREE.Vector2(.50,.25),new THREE.Vector2(.50,1.05),new THREE.Vector2(.47,1.20),
+  new THREE.Vector2(.38,1.30),new THREE.Vector2(.18,1.34),new THREE.Vector2(.16,1.48),
+  new THREE.Vector2(.15,1.58),new THREE.Vector2(.22,1.60)
+ ];
+ const body=new THREE.Mesh(new THREE.LatheGeometry(profile,96),glass);body.castShadow=true;body.receiveShadow=true;group.add(body);
+ const fillProfile=[new THREE.Vector2(0,.15),new THREE.Vector2(.43,.15),new THREE.Vector2(.455,.22),new THREE.Vector2(.455,.92),new THREE.Vector2(.43,1.02),new THREE.Vector2(0,1.02)];
+ const fill=new THREE.Mesh(new THREE.LatheGeometry(fillProfile,80),liquid);fill.position.y=.015;group.add(fill);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.18,64),glass);neck.position.y=1.57;group.add(neck);
+ const collar=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.07,64),gold);collar.position.y=1.67;group.add(collar);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.18,.2,.34,64,1),gold);cap.position.y=1.87;cap.castShadow=true;group.add(cap);
+ const capTop=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.025,64),dark);capTop.position.y=2.05;group.add(capTop);
+ const labelMat=new THREE.MeshStandardMaterial({color:0xe7dfcf,metalness:.12,roughness:.36,envMap:env});
+ const plaque=new THREE.Mesh(new THREE.CylinderGeometry(.365,.365,.48,96,1,true,Math.PI*.15,Math.PI*.7),labelMat);
+ plaque.rotation.y=Math.PI;plaque.position.set(0,.69,.005);group.add(plaque);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.37,.012,10,96),gold);ring.position.set(0,.94,.01);group.add(ring);
+ const ring2=ring.clone();ring2.position.y=.44;group.add(ring2);
+ const brandCanvas=document.createElement('canvas');brandCanvas.width=512;brandCanvas.height=256;
+ const ctx=brandCanvas.getContext('2d');ctx.clearRect(0,0,512,256);ctx.fillStyle='#28231a';ctx.textAlign='center';ctx.font='bold 54px Georgia';ctx.fillText('PRESTIGE',256,112);ctx.font='24px Arial';ctx.fillStyle='#8e7040';ctx.fillText(String(label).slice(0,24).toUpperCase(),256,164);
+ const brandTex=new THREE.CanvasTexture(brandCanvas);brandTex.colorSpace=THREE.SRGBColorSpace;
+ const brand=new THREE.Mesh(new THREE.PlaneGeometry(.62,.31),new THREE.MeshBasicMaterial({map:brandTex,transparent:true,side:THREE.DoubleSide}));
+ brand.position.set(0,.69,.37);group.add(brand);
+ group.scale.setScalar(.9);
+ return group;
+}
+function mount(host,label,seed,modal=false){
+ if(host.dataset.ready==='1')return;
+ host.dataset.ready='1';
+ const scene=new THREE.Scene();scene.environment=env;
+ const camera=new THREE.PerspectiveCamera(32,1,.1,100);camera.position.set(0,1.12,6.6);camera.lookAt(0,1.02,0);
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+ host.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xffedcf,0x29221a,2.0));
+ const key=new THREE.DirectionalLight(0xffe4b2,4.2);key.position.set(-3,5,4);scene.add(key);
+ const rim=new THREE.DirectionalLight(0x9bc9ff,3.0);rim.position.set(3,2,-3);scene.add(rim);
+ const front=new THREE.PointLight(0xffffff,16,8);front.position.set(0,2.5,4);scene.add(front);
+ const bottle=makeBottle(label,seed);scene.add(bottle);
+ let down=false,lastX=0,velocity=0;
+ host.addEventListener('pointerdown',e=>{down=true;lastX=e.clientX;host.setPointerCapture?.(e.pointerId)});
+ host.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lastX;lastX=e.clientX;velocity=dx*.009;bottle.rotation.y+=velocity});
+ const end=()=>down=false;host.addEventListener('pointerup',end);host.addEventListener('pointercancel',end);
+ const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
+ const ro=new ResizeObserver(resize);ro.observe(host);resize();
+ let frame=0;const animate=()=>{if(!host.isConnected){ro.disconnect();renderer.dispose();return}frame=requestAnimationFrame(animate);if(!down)bottle.rotation.y+=modal?.004:.0025;bottle.rotation.y+=velocity;velocity*=.92;bottle.position.y=Math.sin(performance.now()*.0012)*.025;renderer.render(scene,camera)};animate();
+}
+const seen=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const host=entry.target;const card=host.closest('.product');const name=card?.querySelector('h3')?.textContent||'PRESTIGE';mount(host,name,Array.from(name).reduce((a,c)=>a+c.charCodeAt(0),0));seen.unobserve(host)}},{rootMargin:'120px'});
+function scan(){document.querySelectorAll('#products .photo').forEach(photo=>{if(photo.querySelector('.bottle3d'))return;const host=document.createElement('div');host.className='bottle3d';photo.appendChild(host);seen.observe(host)})}
+const productsRoot=document.getElementById('products');new MutationObserver(scan).observe(productsRoot,{childList:true});
+scan();
+const modal=document.getElementById('modal');new MutationObserver(()=>{if(!modal.classList.contains('show'))return;const host=document.getElementById('modal3d');if(host){host.innerHTML='';host.dataset.ready='';mount(host,document.getElementById('modalName')?.textContent||'PRESTIGE',7,true)}}).observe(modal,{attributes:true,attributeFilter:['class']});
+</script>
 </body></html>
